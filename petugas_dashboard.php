@@ -65,21 +65,26 @@ require __DIR__ . '/header.php';
 
     <?php tampilkan_flash(); ?>
 
-    <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3" type="button"
-            data-bs-toggle="collapse" data-bs-target="#filterTugas" aria-expanded="false" aria-controls="filterTugas">
-      <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
-    </button>
-    <form method="get" action="petugas_dashboard.php" id="filterTugas" class="collapse mb-4">
-      <div class="filter-grid">
-        <div class="filter-span-2">
+    <div class="card bg-white border-0 shadow-sm p-3 mb-4">
+      <h6 class="fw-bold mb-3">
+        <button class="btn btn-link p-0 text-body text-decoration-none fw-bold collapsed" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapseFilterTugas"
+                aria-expanded="false" aria-controls="collapseFilterTugas">
+          <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+        </button>
+      </h6>
+      <div class="collapse" id="collapseFilterTugas">
+        <form method="get" action="petugas_dashboard.php" id="filterTugas">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-2">
           <label for="cari" class="form-label small">Cari Nomor Aduan</label>
           <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
                  placeholder="Contoh: ADU-20261128-003">
         </div>
-        <div>
+        <div class="col-md-2">
           <label for="kategori" class="form-label small">Kategori</label>
           <select class="form-select" id="kategori" name="kategori" aria-label="Kategori">
-            <option value="0">Kategori</option>
+            <option value="0">Semua Kategori</option>
             <?php foreach ($kategoriList as $k): ?>
               <option value="<?= (int) $k['id_kategori'] ?>" <?= $filter['kategori'] === (int) $k['id_kategori'] ? 'selected' : '' ?>>
                 <?= e($k['nama']) ?>
@@ -87,7 +92,7 @@ require __DIR__ . '/header.php';
             <?php endforeach; ?>
           </select>
         </div>
-        <div>
+        <div class="col-md-2">
           <label for="wilayah" class="form-label small">Wilayah</label>
           <select class="form-select" id="wilayah" name="wilayah">
             <option value="0">Semua Wilayah</option>
@@ -98,29 +103,31 @@ require __DIR__ . '/header.php';
             <?php endforeach; ?>
           </select>
         </div>
-        <div>
+        <div class="col-md-2">
           <label for="status" class="form-label small">Status</label>
           <select class="form-select" id="status" name="status" aria-label="Status">
-            <option value="">Status</option>
+            <option value="">Semua Status</option>
             <?php foreach (STATUS_LIST as $s): ?>
               <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
-        <div>
+        <div class="col-md-2">
           <label for="dari" class="form-label small">Dari Tanggal</label>
           <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>" aria-label="Dari tanggal">
         </div>
-        <div>
+        <div class="col-md-2">
           <label for="sampai" class="form-label small">Sampai Tanggal</label>
           <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>" aria-label="Sampai tanggal">
         </div>
       </div>
-      <div class="filter-actions justify-content-end mt-3">
+      <div class="d-flex justify-content-start gap-2 mt-2">
         <a href="petugas_dashboard.php" class="btn btn-outline-secondary">Reset</a>
         <button type="submit" class="btn btn-tirta">Tampilkan</button>
       </div>
-    </form>
+        </form>
+      </div>
+    </div>
 
     <!-- Daftar aduan tugas -->
     <?php foreach ($daftarAduan as $a):

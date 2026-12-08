@@ -168,19 +168,24 @@ require __DIR__ . '/header.php';
     <!-- ============ TAB RIWAYAT ADUAN ============ -->
     <section id="tab-riwayat" class="tab-section" style="display: <?= tampil_tab($tabAktif, 'riwayat') ?>;">
 
-      <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3" type="button"
-              data-bs-toggle="collapse" data-bs-target="#filterRiwayat" aria-expanded="false" aria-controls="filterRiwayat">
-        <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
-      </button>
-      <form method="get" action="index.php" id="filterRiwayat" class="collapse mb-4">
+      <div class="card bg-white border-0 shadow-sm p-3 mb-4">
+        <h6 class="fw-bold mb-3">
+          <button class="btn btn-link p-0 text-body text-decoration-none fw-bold collapsed" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#collapseFilterRiwayat"
+                  aria-expanded="false" aria-controls="collapseFilterRiwayat">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+          </button>
+        </h6>
+        <div class="collapse" id="collapseFilterRiwayat">
+          <form method="get" action="index.php" id="filterRiwayat">
         <input type="hidden" name="tab" value="riwayat">
-        <div class="filter-grid">
-          <div class="filter-span-2">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
             <label for="cari" class="form-label small">Cari Nomor Aduan</label>
             <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
                    placeholder="Contoh: ADU-20261128-003">
           </div>
-          <div>
+          <div class="col-md">
             <label for="kategoriFilter" class="form-label small">Kategori</label>
             <select class="form-select" id="kategoriFilter" name="kategori">
               <option value="0">Semua Kategori</option>
@@ -191,15 +196,7 @@ require __DIR__ . '/header.php';
               <?php endforeach; ?>
             </select>
           </div>
-          <div>
-            <label for="dari" class="form-label small">Dari Tanggal</label>
-            <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>">
-          </div>
-          <div>
-            <label for="sampai" class="form-label small">Sampai Tanggal</label>
-            <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>">
-          </div>
-          <div>
+          <div class="col-md">
             <label for="status" class="form-label small">Status</label>
             <select class="form-select" id="status" name="status">
               <option value="">Semua Status</option>
@@ -208,12 +205,22 @@ require __DIR__ . '/header.php';
               <?php endforeach; ?>
             </select>
           </div>
+          <div class="col-md">
+            <label for="dari" class="form-label small">Dari Tanggal</label>
+            <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>">
+          </div>
+          <div class="col-md">
+            <label for="sampai" class="form-label small">Sampai Tanggal</label>
+            <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>">
+          </div>
         </div>
-        <div class="filter-actions justify-content-end mt-3">
+        <div class="d-flex justify-content-start gap-2 mt-2">
           <a href="index.php?tab=riwayat" class="btn btn-outline-secondary">Reset</a>
           <button type="submit" class="btn btn-tirta">Tampilkan</button>
         </div>
-      </form>
+          </form>
+        </div>
+      </div>
 
       <?php if ($pesanRiwayat !== ''): ?>
         <div class="alert alert-danger"><?= e($pesanRiwayat) ?></div>

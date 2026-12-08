@@ -162,21 +162,29 @@ require __DIR__ . '/header.php';
     <main class="dashboard-main">
       <?php tampilkan_flash(); ?>
 
-      <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3 no-print" type="button"
-              data-bs-toggle="collapse" data-bs-target="#filterStatistik" aria-expanded="false" aria-controls="filterStatistik">
-        <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
-      </button>
-      <form method="get" action="koor_dashboard.php" id="filterStatistik" class="collapse mb-4 no-print">
-        <div class="row g-3 align-items-end">
-          <div class="col-md-6">
+      <div class="card bg-white border-0 shadow-sm p-3 mb-4 no-print">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">
+            <button class="btn btn-link p-0 text-body text-decoration-none fw-bold collapsed" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#collapseFilterStatistik"
+                    aria-expanded="false" aria-controls="collapseFilterStatistik">
+              <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+            </button>
+          </h6>
+          <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Cetak Laporan</button>
+        </div>
+        <div class="collapse" id="collapseFilterStatistik">
+          <form method="get" action="koor_dashboard.php" id="filterStatistik">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-2">
             <label for="dari" class="form-label small">Dari Tanggal</label>
             <input type="date" class="form-control" id="dari" name="dari" value="<?= e($dari) ?>">
           </div>
-          <div class="col-md-6">
+          <div class="col-md-2">
             <label for="sampai" class="form-label small">Sampai Tanggal</label>
             <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($sampai) ?>">
           </div>
-          <div class="col-md-4">
+          <div class="col-md-2">
             <label for="filterKategori" class="form-label small">Kategori</label>
             <select class="form-select" id="filterKategori" name="kategori">
               <option value="0">Semua Kategori</option>
@@ -187,7 +195,7 @@ require __DIR__ . '/header.php';
               <?php endforeach; ?>
             </select>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-2">
             <label for="filterWilayah" class="form-label small">Wilayah</label>
             <select class="form-select" id="filterWilayah" name="wilayah">
               <option value="0">Semua Wilayah</option>
@@ -198,7 +206,7 @@ require __DIR__ . '/header.php';
               <?php endforeach; ?>
             </select>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-2">
             <label for="filterStatus" class="form-label small">Status</label>
             <select class="form-select" id="filterStatus" name="status">
               <option value="">Semua Status</option>
@@ -210,11 +218,13 @@ require __DIR__ . '/header.php';
             </select>
           </div>
         </div>
-        <div class="d-flex justify-content-end flex-wrap gap-2 mt-3">
-          <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Cetak Laporan</button>
+        <div class="d-flex justify-content-start gap-2 mt-2">
+          <a href="koor_dashboard.php" class="btn btn-outline-secondary">Reset</a>
           <button type="submit" class="btn btn-tirta">Tampilkan Statistik</button>
         </div>
-      </form>
+          </form>
+        </div>
+      </div>
 
       <p class="small text-muted-tirta mb-4">
         Statistik berdasarkan aduan masuk pada <?= e(date('d M Y', strtotime($dari))) ?> sampai <?= e(date('d M Y', strtotime($sampai))) ?> dan filter yang dipilih.

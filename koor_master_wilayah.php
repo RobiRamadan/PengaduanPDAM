@@ -47,9 +47,7 @@ require __DIR__ . '/header.php';
             <?php foreach ($rows as $row): ?><tr>
               <td class="fw-semibold"><?= e($row['kode']) ?></td><td><?= e($row['nama']) ?></td><td><?= $row['aktif'] ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-secondary">Nonaktif</span>' ?></td>
               <td class="text-end"><a class="btn btn-sm btn-outline-primary me-1" href="koor_master_wilayah.php?ubah=<?= (int) $row['id'] ?>">Ubah</a><form method="post" action="koor_master_wilayah.php" class="d-inline"><?= csrf_input() ?><input type="hidden" name="aksi" value="toggle"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><button class="btn btn-sm btn-outline-secondary me-1" type="submit"><?= $row['aktif'] ? 'Nonaktifkan' : 'Aktifkan' ?></button></form>
-                <form method="post" action="koor_master_wilayah.php" class="d-inline" onsubmit="return confirm('Hapus wilayah ini? Jika sudah dipakai aduan, data hanya dinonaktifkan.');">
-                  <?= csrf_input() ?><input type="hidden" name="aksi" value="hapus"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
-                </form>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#hapusWilayahModal" data-wilayah-id="<?= (int) $row['id'] ?>" data-wilayah-nama="<?= e($row['nama']) ?>">Hapus</button>
               </td>
             </tr><?php endforeach; ?>
             <?php if (!$rows): ?><tr><td colspan="4" class="text-center">Belum ada wilayah.</td></tr><?php endif; ?>
@@ -59,4 +57,34 @@ require __DIR__ . '/header.php';
     </main>
   </div>
 </div>
+<div class="modal fade" id="hapusWilayahModal" tabindex="-1" aria-labelledby="hapusWilayahModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="hapusWilayahModalLabel">Konfirmasi Hapus Wilayah</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <p>Yakin ingin menghapus wilayah <strong id="namaWilayahHapus">wilayah ini</strong>?</p>
+        <p class="small text-muted mb-0">Jika wilayah sudah dipakai aduan, data hanya dinonaktifkan.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        <form method="post" action="koor_master_wilayah.php">
+          <?= csrf_input() ?>
+          <input type="hidden" name="aksi" value="hapus">
+          <input type="hidden" name="id" id="idWilayahHapus" value="">
+          <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('hapusWilayahModal').addEventListener('show.bs.modal', function (event) {
+    var trigger = event.relatedTarget;
+    document.getElementById('idWilayahHapus').value = trigger.getAttribute('data-wilayah-id');
+    document.getElementById('namaWilayahHapus').textContent = trigger.getAttribute('data-wilayah-nama');
+  });
+</script>
 <?php require __DIR__ . '/footer.php'; ?>
