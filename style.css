@@ -80,15 +80,14 @@ body {
   padding: 2px;
 }
 
-.warga-dashboard-layout .tirta-navbar .btn-outline-danger {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, .75);
-}
-
-.warga-dashboard-layout .tirta-navbar .btn-outline-danger:hover {
+.warga-dashboard-layout .tirta-navbar .navbar-logout-link,
+.warga-dashboard-layout .tirta-navbar .navbar-logout-link:hover,
+.warga-dashboard-layout .tirta-navbar .navbar-logout-link:active {
   color: #0a4f8a;
+  border-color: transparent;
   background: #ffffff;
-  border-color: #ffffff;
+  box-shadow: none;
+  text-decoration: none;
 }
 
 /* ---------- 4. Kartu utama & footer ---------- */

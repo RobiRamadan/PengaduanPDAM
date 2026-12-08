@@ -41,11 +41,11 @@ $logoutIconOnly = $logoutIconOnly ?? false;
       </button>
       <div class="collapse navbar-collapse justify-content-end" id="wargaNavbar">
         <?php if ($logoutIconOnly): ?>
-          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold" aria-label="Keluar" title="Keluar">
+          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn fw-semibold navbar-logout-link" aria-label="Keluar" title="Keluar">
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar
           </a>
         <?php else: ?>
-          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold px-4">Keluar</a>
+          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn fw-semibold px-4 navbar-logout-link">Keluar</a>
         <?php endif; ?>
       </div>
     </div>

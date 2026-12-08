@@ -59,9 +59,9 @@ require __DIR__ . '/header.php';
 
     <form method="post" action="login.php">
       <div class="mb-3">
-        <label for="akun" class="form-label">ID Pelanggan</label>
+        <label for="akun" class="form-label">ID atau Nomor PDAM</label>
         <input type="text" class="form-control" id="akun" name="akun"
-               value="<?= e($akunInput) ?>" placeholder="Masukkan ID pelanggan" required>
+               value="<?= e($akunInput) ?>" placeholder="Masukkan ID atau No PDAM" required>
       </div>
 
       <div class="mb-4">
