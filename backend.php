@@ -103,6 +103,13 @@ function require_login(string $peran): void
     if (empty($_SESSION['id_pengguna']) || ($_SESSION['peran'] ?? '') !== $peran) {
         redirect('login.php');
     }
+
+    $stmt = koneksi()->prepare('SELECT aktif FROM pengguna WHERE id_pengguna = ?');
+    $stmt->execute([(int) $_SESSION['id_pengguna']]);
+    if ((int) $stmt->fetchColumn() !== 1) {
+        logout_pengguna();
+        redirect('login.php');
+    }
 }
 
 /** Hasil operasi standar: ['ok' => bool, 'pesan' => string]. */
@@ -128,7 +135,7 @@ function login_pengguna(string $akun, string $password): ?array
 {
     $stmt = koneksi()->prepare(
         'SELECT id_pengguna, akun, password, nama_simulasi, peran
-         FROM pengguna WHERE akun = ? LIMIT 1'
+         FROM pengguna WHERE akun = ? AND aktif = 1 LIMIT 1'
     );
     $stmt->execute([$akun]);
     $user = $stmt->fetch();
@@ -736,6 +743,158 @@ function ambil_daftar_petugas_lengkap(): array
          GROUP BY p.id_pengguna, p.akun, p.nama_simulasi, p.aktif
          ORDER BY p.nama_simulasi"
     )->fetchAll();
+}
+
+function ambil_pengguna_admin(): array
+{
+    return koneksi()->query(
+        'SELECT p.id_pengguna, p.akun, p.nama_simulasi, p.peran, p.aktif, w.nama AS wilayah
+         FROM pengguna p
+         LEFT JOIN wilayah w ON w.id_wilayah = p.id_wilayah
+         ORDER BY p.peran, p.nama_simulasi'
+    )->fetchAll();
+}
+
+function ambil_aduan_admin(): array
+{
+    return koneksi()->query(
+        'SELECT pg.id_pengaduan, pg.nomor_aduan, pg.status, pg.waktu_masuk,
+                warga.nama_simulasi AS warga, k.nama AS kategori, w.nama AS wilayah
+         FROM pengaduan pg
+         JOIN pengguna warga ON warga.id_pengguna = pg.id_warga
+         JOIN kategori k ON k.id_kategori = pg.id_kategori
+         JOIN wilayah w ON w.id_wilayah = pg.id_wilayah
+         ORDER BY pg.waktu_masuk DESC'
+    )->fetchAll();
+}
+
+function tambah_pengguna_admin(
+    string $akun,
+    string $nama,
+    string $password,
+    string $peran,
+    int $idWilayah,
+    string $alamat
+): array {
+    $akun = trim($akun);
+    $nama = trim($nama);
+    $alamat = trim($alamat);
+
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,20}$/', $akun)) {
+        return gagal('ID akun harus 3-20 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.');
+    }
+    if ($nama === '' || strlen($nama) > 100) {
+        return gagal('Nama wajib diisi dan maksimal 100 karakter.');
+    }
+    if (strlen($password) < 8) {
+        return gagal('Password minimal 8 karakter.');
+    }
+    if (!in_array($peran, ['warga', 'petugas', 'koordinator'], true)) {
+        return gagal('Role pengguna tidak valid.');
+    }
+    if (strlen($alamat) > 255) {
+        return gagal('Alamat maksimal 255 karakter.');
+    }
+
+    if ($peran === 'warga') {
+        $cekWilayah = koneksi()->prepare(
+            'SELECT id_wilayah FROM wilayah WHERE id_wilayah = ? AND aktif = 1'
+        );
+        $cekWilayah->execute([$idWilayah]);
+        if (!$cekWilayah->fetchColumn()) {
+            return gagal('Pilih wilayah aktif untuk akun warga.');
+        }
+    } else {
+        $idWilayah = 0;
+        $alamat = '';
+    }
+
+    try {
+        $stmt = koneksi()->prepare(
+            'INSERT INTO pengguna (akun, password, nama_simulasi, peran, id_wilayah, alamat)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([
+            $akun,
+            password_hash($password, PASSWORD_DEFAULT),
+            $nama,
+            $peran,
+            $idWilayah > 0 ? $idWilayah : null,
+            $alamat !== '' ? $alamat : null,
+        ]);
+        return berhasil('Akun pengguna berhasil ditambahkan.');
+    } catch (PDOException $ex) {
+        if ($ex->getCode() === '23000') {
+            return gagal('ID akun tersebut sudah digunakan.');
+        }
+        throw $ex;
+    }
+}
+
+function hapus_pengguna_admin(int $idPengguna, int $idKoordinator): array
+{
+    if ($idPengguna < 1) {
+        return gagal('Pengguna tidak ditemukan.');
+    }
+    if ($idPengguna === $idKoordinator) {
+        return gagal('Akun koordinator yang sedang digunakan tidak dapat dihapus.');
+    }
+
+    $db = koneksi();
+    $stmt = $db->prepare('SELECT id_pengguna FROM pengguna WHERE id_pengguna = ?');
+    $stmt->execute([$idPengguna]);
+    if (!$stmt->fetchColumn()) {
+        return gagal('Pengguna tidak ditemukan.');
+    }
+
+    $stmt = $db->prepare(
+        'SELECT
+            (SELECT COUNT(*) FROM pengaduan WHERE id_warga = ? OR id_petugas = ?) +
+            (SELECT COUNT(*) FROM tindak_lanjut WHERE id_pengguna = ?)'
+    );
+    $stmt->execute([$idPengguna, $idPengguna, $idPengguna]);
+    if ((int) $stmt->fetchColumn() > 0) {
+        $db->prepare('UPDATE pengguna SET aktif = 0 WHERE id_pengguna = ?')
+           ->execute([$idPengguna]);
+        return berhasil('Pengguna memiliki riwayat terkait, sehingga akunnya dinonaktifkan agar data lama tetap terbaca.');
+    }
+
+    $stmt = $db->prepare('DELETE FROM pengguna WHERE id_pengguna = ?');
+    try {
+        $stmt->execute([$idPengguna]);
+        return $stmt->rowCount()
+            ? berhasil('Akun pengguna berhasil dihapus.')
+            : gagal('Pengguna tidak ditemukan.');
+    } catch (PDOException $ex) {
+        if ($ex->getCode() === '23000') {
+            $db->prepare('UPDATE pengguna SET aktif = 0 WHERE id_pengguna = ?')
+               ->execute([$idPengguna]);
+            return berhasil('Pengguna memiliki riwayat terkait, sehingga akunnya dinonaktifkan agar data lama tetap terbaca.');
+        }
+        throw $ex;
+    }
+}
+
+function hapus_semua_aduan_admin(): array
+{
+    $db = koneksi();
+    $db->beginTransaction();
+    try {
+        $jumlah = (int) $db->query('SELECT COUNT(*) FROM pengaduan')->fetchColumn();
+        $db->exec('DELETE FROM pengaduan');
+        $sisaAduan = (int) $db->query('SELECT COUNT(*) FROM pengaduan')->fetchColumn();
+        $sisaRiwayat = (int) $db->query('SELECT COUNT(*) FROM tindak_lanjut')->fetchColumn();
+        if ($sisaAduan !== 0 || $sisaRiwayat !== 0) {
+            throw new RuntimeException('Penghapusan aduan tidak berhasil sepenuhnya.');
+        }
+        $db->commit();
+        return berhasil("$jumlah aduan dan seluruh riwayat tindak lanjut terkait berhasil dihapus.");
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $e;
+    }
 }
 
 /* =====================================================
