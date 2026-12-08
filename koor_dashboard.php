@@ -43,6 +43,13 @@ $chartJumlah = array_map(
     static fn($k) => $rekap['total']['kategori'][(int) $k['id_kategori']],
     $kategoriLengkap
 );
+$chartWilayahLabel = array_column($rekap['baris'], 'nama');
+$chartWilayahJumlah = array_column($rekap['baris'], 'total');
+$chartStatusLabel = STATUS_LIST;
+$chartStatusJumlah = array_map(
+    static fn($status) => $rekap['total']['status'][$status],
+    STATUS_LIST
+);
 $flagJson = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
 $judulHalaman = 'Statistik Koordinator';
@@ -94,7 +101,7 @@ require __DIR__ . '/header.php';
         print-color-adjust: exact;
       }
 
-      .dashboard-sidebar, .tirta-topnav, .no-print { display: none !important; }
+      .tirta-topnav, .no-print { display: none !important; }
 
       .dashboard-content, .dashboard-main, main {
         margin: 0 !important;
@@ -155,49 +162,57 @@ require __DIR__ . '/header.php';
     <main class="dashboard-main">
       <?php tampilkan_flash(); ?>
 
-      <form method="get" action="koor_dashboard.php" class="row g-3 align-items-end mb-4 no-print">
-        <div class="col-md-6">
-          <label for="dari" class="form-label small">Dari Tanggal</label>
-          <input type="date" class="form-control" id="dari" name="dari" value="<?= e($dari) ?>">
-          <button type="submit" class="btn btn-tirta w-100 mt-2">Tampilkan Statistik</button>
+      <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3 no-print" type="button"
+              data-bs-toggle="collapse" data-bs-target="#filterStatistik" aria-expanded="false" aria-controls="filterStatistik">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+      </button>
+      <form method="get" action="koor_dashboard.php" id="filterStatistik" class="collapse mb-4 no-print">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label for="dari" class="form-label small">Dari Tanggal</label>
+            <input type="date" class="form-control" id="dari" name="dari" value="<?= e($dari) ?>">
+          </div>
+          <div class="col-md-6">
+            <label for="sampai" class="form-label small">Sampai Tanggal</label>
+            <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($sampai) ?>">
+          </div>
+          <div class="col-md-4">
+            <label for="filterKategori" class="form-label small">Kategori</label>
+            <select class="form-select" id="filterKategori" name="kategori">
+              <option value="0">Semua Kategori</option>
+              <?php foreach ($kategoriLengkap as $kategori): ?>
+                <option value="<?= (int) $kategori['id_kategori'] ?>" <?= $filter['kategori'] === (int) $kategori['id_kategori'] ? 'selected' : '' ?>>
+                  <?= e($kategori['nama']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="filterWilayah" class="form-label small">Wilayah</label>
+            <select class="form-select" id="filterWilayah" name="wilayah">
+              <option value="0">Semua Wilayah</option>
+              <?php foreach ($wilayahList as $wilayah): ?>
+                <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>>
+                  <?= e($wilayah['nama']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="filterStatus" class="form-label small">Status</label>
+            <select class="form-select" id="filterStatus" name="status">
+              <option value="">Semua Status</option>
+              <?php foreach (STATUS_LIST as $status): ?>
+                <option value="<?= e($status) ?>" <?= $filter['status'] === $status ? 'selected' : '' ?>>
+                  <?= e($status) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
         </div>
-        <div class="col-md-6">
-          <label for="sampai" class="form-label small">Sampai Tanggal</label>
-          <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($sampai) ?>">
-          <button type="button" class="btn btn-outline-secondary w-100 mt-2" onclick="window.print()">Cetak Laporan</button>
-        </div>
-        <div class="col-md-4">
-          <label for="filterKategori" class="form-label small">Kategori</label>
-          <select class="form-select" id="filterKategori" name="kategori">
-            <option value="0">Semua Kategori</option>
-            <?php foreach ($kategoriLengkap as $kategori): ?>
-              <option value="<?= (int) $kategori['id_kategori'] ?>" <?= $filter['kategori'] === (int) $kategori['id_kategori'] ? 'selected' : '' ?>>
-                <?= e($kategori['nama']) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="filterWilayah" class="form-label small">Wilayah</label>
-          <select class="form-select" id="filterWilayah" name="wilayah">
-            <option value="0">Semua Wilayah</option>
-            <?php foreach ($wilayahList as $wilayah): ?>
-              <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>>
-                <?= e($wilayah['nama']) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="filterStatus" class="form-label small">Status</label>
-          <select class="form-select" id="filterStatus" name="status">
-            <option value="">Semua Status</option>
-            <?php foreach (STATUS_LIST as $status): ?>
-              <option value="<?= e($status) ?>" <?= $filter['status'] === $status ? 'selected' : '' ?>>
-                <?= e($status) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
+        <div class="d-flex justify-content-end flex-wrap gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Cetak Laporan</button>
+          <button type="submit" class="btn btn-tirta">Tampilkan Statistik</button>
         </div>
       </form>
 
@@ -243,6 +258,21 @@ require __DIR__ . '/header.php';
       <div class="chart-box dashboard-chart-box mb-4">
         <h2 class="h6 fw-bold mb-3">Aduan per Kategori</h2>
         <div class="dashboard-chart-canvas"><canvas id="chartKategori"></canvas></div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="chart-box dashboard-chart-box h-100">
+            <h2 class="h6 fw-bold mb-3">Jumlah Aduan per Wilayah</h2>
+            <div class="dashboard-chart-canvas"><canvas id="chartWilayah"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="chart-box dashboard-chart-box h-100">
+            <h2 class="h6 fw-bold mb-3">Aduan per Status</h2>
+            <div class="dashboard-chart-canvas"><canvas id="chartStatus"></canvas></div>
+          </div>
+        </div>
       </div>
 
       <div class="chart-box mb-4">
@@ -372,6 +402,58 @@ require __DIR__ . '/header.php';
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartWilayah'), {
+    type: 'bar',
+    data: {
+      labels: <?= json_encode($chartWilayahLabel, $flagJson) ?>,
+      datasets: [{
+        label: 'Jumlah Aduan',
+        data: <?= json_encode($chartWilayahJumlah, $flagJson) ?>,
+        backgroundColor: '#0b7fab',
+        borderRadius: 6,
+        maxBarThickness: 44
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (context) => `${context.parsed.y} aduan` } }
+      },
+      scales: {
+        x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 0 } },
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: <?= json_encode($chartStatusLabel, $flagJson) ?>,
+      datasets: [{
+        data: <?= json_encode($chartStatusJumlah, $flagJson) ?>,
+        backgroundColor: ['#2674ad', '#e5a43a', '#43a047', '#d95d5d'],
+        borderColor: '#ffffff',
+        borderWidth: 4,
+        hoverOffset: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, boxWidth: 8, padding: 16 }
+        },
+        tooltip: { callbacks: { label: (context) => ` ${context.label}: ${context.parsed} aduan` } }
+      }
     }
   });
 </script>

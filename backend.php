@@ -3,7 +3,7 @@
  * backend.php
  * ============================================================
  * SEMUA query CRUD dan logika bisnis aplikasi Tirta Musi ada di file ini.
- * Halaman (login.php, index.php, petugas_dashboard.php, koordinator_dashboard.php)
+ * Halaman (login.php, index.php, petugas_dashboard.php, koor_dashboard.php)
  * hanya memanggil fungsi di sini dan menampilkan hasilnya.
  *
  * DAFTAR BAGIAN
@@ -35,6 +35,11 @@ const STATUS_LIST = ['Diajukan', 'Diproses', 'Selesai', 'Ditolak'];
 const TRANSISI_STATUS = [
     'Diajukan' => ['Diproses', 'Ditolak'],
     'Diproses' => ['Selesai'],
+];
+
+const PILIHAN_STATUS_PETUGAS = [
+    'Diajukan' => ['Diproses', 'Selesai', 'Ditolak'],
+    'Diproses' => ['Selesai', 'Ditolak'],
 ];
 
 // Konfigurasi tabel data master
@@ -268,8 +273,18 @@ function ubah_status_aduan(int $idPetugas, int $idPengaduan, string $statusBaru,
         return gagal('Aduan tidak ditemukan atau bukan tugas Anda.');
     }
 
+    if (in_array($statusSekarang, ['Selesai', 'Ditolak'], true)) {
+        return gagal("Aduan berstatus $statusSekarang dan tidak dapat diubah lagi.");
+    }
+
     $diizinkan = TRANSISI_STATUS[$statusSekarang] ?? [];
     if (!in_array($statusBaru, $diizinkan, true)) {
+        if ($statusSekarang === 'Diajukan' && $statusBaru === 'Selesai') {
+            return gagal('Aduan belum diproses. Ubah status menjadi Diproses terlebih dahulu sebelum menyelesaikannya.');
+        }
+        if ($statusSekarang === 'Diproses' && $statusBaru === 'Ditolak') {
+            return gagal('Penolakan hanya dapat dilakukan pada pemeriksaan awal (status Diajukan).');
+        }
         return gagal("Perubahan status dari $statusSekarang ke $statusBaru tidak diizinkan.");
     }
 
@@ -334,7 +349,7 @@ function tertunda_terbanyak(string $jenis, string $dari, string $sampai, array $
 function ambil_daftar_petugas(): array
 {
     return koneksi()
-        ->query("SELECT id_pengguna, nama_simulasi FROM pengguna WHERE peran = 'petugas' ORDER BY nama_simulasi")
+        ->query("SELECT id_pengguna, nama_simulasi FROM pengguna WHERE peran = 'petugas' AND aktif = 1 ORDER BY nama_simulasi")
         ->fetchAll();
 }
 
@@ -345,15 +360,22 @@ function tugaskan_petugas(int $idAduan, int $idPetugas, int $idKoordinator): arr
 {
     $db = koneksi();
 
-    $cekPetugas = $db->prepare("SELECT nama_simulasi FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'");
-    $cekPetugas->execute([$idPetugas]);
-    $namaPetugas = $cekPetugas->fetchColumn();
-    if ($namaPetugas === false) {
-        return gagal('Petugas yang dipilih tidak valid.');
-    }
-
     try {
         $db->beginTransaction();
+
+        $cekPetugas = $db->prepare(
+            "SELECT nama_simulasi, aktif FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas' FOR UPDATE"
+        );
+        $cekPetugas->execute([$idPetugas]);
+        $petugas = $cekPetugas->fetch();
+        if (!$petugas) {
+            $db->rollBack();
+            return gagal('Petugas yang dipilih tidak valid.');
+        }
+        if (!(int) $petugas['aktif']) {
+            $db->rollBack();
+            return gagal('Petugas ini sudah nonaktif. Pilih petugas yang aktif untuk penugasan baru.');
+        }
 
         $cekAduan = $db->prepare("SELECT status FROM pengaduan WHERE id_pengaduan = ? FOR UPDATE");
         $cekAduan->execute([$idAduan]);
@@ -372,7 +394,7 @@ function tugaskan_petugas(int $idAduan, int $idPetugas, int $idKoordinator): arr
             $idAduan,
             $idKoordinator,
             'Diajukan',
-            "Petugas $namaPetugas ditugaskan oleh koordinator.",
+            "Petugas {$petugas['nama_simulasi']} ditugaskan oleh koordinator.",
             $waktu,
         ]);
         $db->commit();
@@ -615,25 +637,104 @@ function tambah_petugas(string $akun, string $nama, string $password): array
 
 function hapus_petugas(int $idPetugas): array
 {
-    $stmt = koneksi()->prepare("DELETE FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'");
+    $db = koneksi();
+    $cek = $db->prepare("SELECT id_pengguna FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'");
+    $cek->execute([$idPetugas]);
+    if (!$cek->fetchColumn()) {
+        return gagal('Akun petugas tidak ditemukan.');
+    }
+
+    $cekAduan = $db->prepare('SELECT COUNT(*) FROM pengaduan WHERE id_petugas = ?');
+    $cekAduan->execute([$idPetugas]);
+    $dipakaiAduan = (int) $cekAduan->fetchColumn() > 0;
+
+    $cekRiwayat = $db->prepare('SELECT COUNT(*) FROM tindak_lanjut WHERE id_pengguna = ?');
+    $cekRiwayat->execute([$idPetugas]);
+    $dipakaiRiwayat = (int) $cekRiwayat->fetchColumn() > 0;
+
+    if ($dipakaiAduan || $dipakaiRiwayat) {
+        $db->prepare("UPDATE pengguna SET aktif = 0 WHERE id_pengguna = ? AND peran = 'petugas'")
+           ->execute([$idPetugas]);
+        return berhasil('Petugas sudah tercatat pada aduan atau riwayat tindak lanjut. Akun dinonaktifkan agar riwayat tetap terbaca.');
+    }
+
+    $stmt = $db->prepare("DELETE FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'");
     try {
         $stmt->execute([$idPetugas]);
         return $stmt->rowCount() ? berhasil('Akun petugas berhasil dihapus.') : gagal('Akun petugas tidak ditemukan.');
     } catch (PDOException $ex) {
         if ($ex->getCode() === '23000') {
-            return gagal('Petugas tidak dapat dihapus karena masih tercatat pada aduan atau riwayat tindak lanjut.');
+            $db->prepare("UPDATE pengguna SET aktif = 0 WHERE id_pengguna = ? AND peran = 'petugas'")
+               ->execute([$idPetugas]);
+            return berhasil('Petugas sudah tercatat pada aduan atau riwayat tindak lanjut. Akun dinonaktifkan agar riwayat tetap terbaca.');
         }
         throw $ex;
     }
 }
 
+function ubah_aktif_petugas(int $idPetugas): array
+{
+    $db = koneksi();
+    $stmt = $db->prepare(
+        "UPDATE pengguna SET aktif = 1 - aktif WHERE id_pengguna = ? AND peran = 'petugas'"
+    );
+    $stmt->execute([$idPetugas]);
+    if ($stmt->rowCount() === 0) {
+        return gagal('Akun petugas tidak ditemukan.');
+    }
+
+    $cek = $db->prepare('SELECT aktif FROM pengguna WHERE id_pengguna = ?');
+    $cek->execute([$idPetugas]);
+    return (int) $cek->fetchColumn()
+        ? berhasil('Akun petugas berhasil diaktifkan.')
+        : berhasil('Akun petugas berhasil dinonaktifkan.');
+}
+
+function ambil_petugas_satu(int $idPetugas): ?array
+{
+    $stmt = koneksi()->prepare(
+        "SELECT id_pengguna, akun, nama_simulasi FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'"
+    );
+    $stmt->execute([$idPetugas]);
+    return $stmt->fetch() ?: null;
+}
+
+function ubah_petugas(int $idPetugas, string $nama, string $passwordBaru): array
+{
+    $nama = trim($nama);
+    if ($nama === '' || strlen($nama) > 100) {
+        return gagal('Nama petugas wajib diisi dan maksimal 100 karakter.');
+    }
+    if ($passwordBaru !== '' && strlen($passwordBaru) < 8) {
+        return gagal('Password baru minimal 8 karakter.');
+    }
+
+    $cek = koneksi()->prepare(
+        "SELECT id_pengguna FROM pengguna WHERE id_pengguna = ? AND peran = 'petugas'"
+    );
+    $cek->execute([$idPetugas]);
+    if (!$cek->fetchColumn()) {
+        return gagal('Akun petugas tidak ditemukan.');
+    }
+
+    if ($passwordBaru === '') {
+        koneksi()->prepare('UPDATE pengguna SET nama_simulasi = ? WHERE id_pengguna = ?')
+                 ->execute([$nama, $idPetugas]);
+    } else {
+        koneksi()->prepare('UPDATE pengguna SET nama_simulasi = ?, password = ? WHERE id_pengguna = ?')
+                 ->execute([$nama, password_hash($passwordBaru, PASSWORD_DEFAULT), $idPetugas]);
+    }
+
+    return berhasil('Data petugas berhasil diubah.');
+}
+
 function ambil_daftar_petugas_lengkap(): array
 {
     return koneksi()->query(
-        "SELECT p.id_pengguna, p.akun, p.nama_simulasi, COUNT(pg.id_pengaduan) AS jumlah_aduan
+        "SELECT p.id_pengguna, p.akun, p.nama_simulasi, p.aktif, COUNT(pg.id_pengaduan) AS jumlah_aduan
          FROM pengguna p LEFT JOIN pengaduan pg ON pg.id_petugas = p.id_pengguna
          WHERE p.peran = 'petugas'
-         GROUP BY p.id_pengguna, p.akun, p.nama_simulasi
+         GROUP BY p.id_pengguna, p.akun, p.nama_simulasi, p.aktif
          ORDER BY p.nama_simulasi"
     )->fetchAll();
 }

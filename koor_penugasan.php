@@ -47,49 +47,55 @@ require __DIR__ . '/header.php';
     </header>
     <main class="dashboard-main">
       <?php tampilkan_flash(); ?>
-      <form method="get" action="koor_penugasan.php" class="filter-grid mb-4">
-        <div class="filter-span-2">
-          <label for="cari" class="form-label small">Cari Nomor Aduan</label>
-          <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>" placeholder="Contoh: ADU-20261128-003">
+      <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3" type="button"
+              data-bs-toggle="collapse" data-bs-target="#filterPenugasan" aria-expanded="false" aria-controls="filterPenugasan">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+      </button>
+      <form method="get"       action="koor_penugasan.php" id="filterPenugasan" class="collapse mb-4">
+        <div class="filter-grid">
+          <div class="filter-span-2">
+            <label for="cari" class="form-label small">Cari Nomor Aduan</label>
+            <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>" placeholder="Contoh: ADU-20261128-003">
+          </div>
+          <div>
+            <label for="kategori" class="form-label small">Kategori</label>
+            <select class="form-select" id="kategori" name="kategori" aria-label="Kategori">
+              <option value="0">Kategori</option>
+              <?php foreach ($kategoriList as $kategori): ?>
+                <option value="<?= (int) $kategori['id_kategori'] ?>" <?= $filter['kategori'] === (int) $kategori['id_kategori'] ? 'selected' : '' ?>><?= e($kategori['nama']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div>
+            <label for="wilayah" class="form-label small">Wilayah</label>
+            <select class="form-select" id="wilayah" name="wilayah">
+              <option value="0">Semua Wilayah</option>
+              <?php foreach ($wilayahList as $wilayah): ?>
+                <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>><?= e($wilayah['nama']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div>
+            <label for="dari" class="form-label small">Dari Tanggal</label>
+            <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>" aria-label="Dari tanggal">
+          </div>
+          <div>
+            <label for="sampai" class="form-label small">Sampai Tanggal</label>
+            <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>" aria-label="Sampai tanggal">
+          </div>
+          <div>
+            <label for="status" class="form-label small">Status</label>
+            <select class="form-select" id="status" name="status" aria-label="Status">
+              <option value="">Status</option>
+              <?php foreach (STATUS_LIST as $s): ?>
+                <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="kategori" class="form-label small">Kategori</label>
-          <select class="form-select" id="kategori" name="kategori" aria-label="Kategori">
-            <option value="0">Kategori</option>
-            <?php foreach ($kategoriList as $kategori): ?>
-              <option value="<?= (int) $kategori['id_kategori'] ?>" <?= $filter['kategori'] === (int) $kategori['id_kategori'] ? 'selected' : '' ?>><?= e($kategori['nama']) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div>
-          <label for="wilayah" class="form-label small">Wilayah</label>
-          <select class="form-select" id="wilayah" name="wilayah">
-            <option value="0">Semua Wilayah</option>
-            <?php foreach ($wilayahList as $wilayah): ?>
-              <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>><?= e($wilayah['nama']) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div>
-          <label for="dari" class="form-label small">Dari Tanggal</label>
-          <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>" aria-label="Dari tanggal">
-        </div>
-        <div>
-          <label for="sampai" class="form-label small">Sampai Tanggal</label>
-          <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>" aria-label="Sampai tanggal">
-        </div>
-        <div>
-          <label for="status" class="form-label small">Status</label>
-          <select class="form-select" id="status" name="status" aria-label="Status">
-            <option value="">Status</option>
-            <?php foreach (STATUS_LIST as $s): ?>
-              <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="filter-actions">
-          <button type="submit" class="btn btn-tirta flex-fill">Terapkan</button>
-          <a href="koor_penugasan.php" class="btn btn-outline-secondary flex-fill">Reset</a>
+        <div class="filter-actions justify-content-end mt-3">
+          <a           href="koor_penugasan.php" class="btn btn-outline-secondary">Reset</a>
+          <button type="submit" class="btn btn-tirta">Tampilkan</button>
         </div>
       </form>
 
@@ -121,7 +127,7 @@ require __DIR__ . '/header.php';
               <?php render_riwayat($tindakLanjut); ?>
 
               <?php if ($a['status'] === 'Diajukan'): ?>
-                <form method="post" action="koor_penugasan.php" class="assign-box">
+                <form method="post"                 action="koor_penugasan.php" class="assign-box">
                   <?= csrf_input() ?>
                   <input type="hidden" name="aksi" value="tugaskan">
                   <input type="hidden" name="id_pengaduan" value="<?= (int) $a['id_pengaduan'] ?>">

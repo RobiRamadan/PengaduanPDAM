@@ -16,9 +16,9 @@ require __DIR__ . '/header.php';
     </header>
     <main class="dashboard-main">
       <div class="row g-3">
-        <div class="col-md-4"><a class="master-nav-card" href="koor_master_kategori.php"><i class="bi bi-tags-fill" aria-hidden="true"></i><span>Kategori</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
-        <div class="col-md-4"><a class="master-nav-card" href="koor_master_wilayah.php"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>Wilayah</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
-        <div class="col-md-4"><a class="master-nav-card" href="koor_master_petugas.php"><i class="bi bi-people-fill" aria-hidden="true"></i><span>Petugas</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
+        <div class="col-md-4"><a class="master-nav-card"         href="koor_master_kategori.php"><i class="bi bi-tags-fill" aria-hidden="true"></i><span>Kategori</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
+        <div class="col-md-4"><a class="master-nav-card"         href="koor_master_wilayah.php"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>Wilayah</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
+        <div class="col-md-4"><a class="master-nav-card"         href="koor_master_petugas.php"><i class="bi bi-people-fill" aria-hidden="true"></i><span>Petugas</span><i class="bi bi-arrow-right ms-auto" aria-hidden="true"></i></a></div>
       </div>
     </main>
   </div>

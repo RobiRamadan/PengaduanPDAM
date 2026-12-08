@@ -27,22 +27,7 @@ $bodyClass = 'dashboard-layout';
 require __DIR__ . '/header.php';
 ?>
 <div class="dashboard-shell">
-  <aside class="dashboard-sidebar">
-    <div class="sidebar-topbar">
-      <a class="sidebar-brand" href="petugas_dashboard.php" aria-label="Beranda Petugas">
-        <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
-        <span>Petugas Tirta Musi</span>
-      </a>
-      <button class="sidebar-toggle btn" type="button" data-bs-toggle="collapse" data-bs-target="#petugasSidebarNav" aria-expanded="false" aria-controls="petugasSidebarNav" aria-label="Buka menu navigasi">
-        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-      </button>
-    </div>
-    <nav id="petugasSidebarNav" class="sidebar-nav collapse" aria-label="Navigasi Petugas">
-      <a class="sidebar-link" href="petugas_dashboard.php"><i class="bi bi-inbox-fill" aria-hidden="true"></i> Daftar Aduan</a>
-      <a class="sidebar-link active" href="petugas_profil.php"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil</a>
-      <a class="sidebar-link" href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" aria-controls="logoutConfirmation"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar</a>
-    </nav>
-  </aside>
+  <?php $petugasNavAktif = 'profil'; require __DIR__ . '/petugas_navbar.php'; ?>
   <div class="dashboard-content">
     <header class="dashboard-page-header">
       <h1 class="h2 mb-1">Profil Petugas</h1>
@@ -80,21 +65,6 @@ require __DIR__ . '/header.php';
         </section>
       </div>
     </main>
-  </div>
-</div>
-<div class="modal fade" id="logoutConfirmation" tabindex="-1" aria-labelledby="logoutConfirmationLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="logoutConfirmationLabel">Konfirmasi Keluar</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">Apakah Anda yakin ingin keluar dari akun?</div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-        <a href="logout.php" class="btn btn-danger">Ya, Keluar</a>
-      </div>
-    </div>
   </div>
 </div>
 <?php require __DIR__ . '/footer.php'; ?>

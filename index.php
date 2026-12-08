@@ -168,42 +168,50 @@ require __DIR__ . '/header.php';
     <!-- ============ TAB RIWAYAT ADUAN ============ -->
     <section id="tab-riwayat" class="tab-section" style="display: <?= tampil_tab($tabAktif, 'riwayat') ?>;">
 
-      <form method="get" action="index.php" class="filter-grid mb-4">
+      <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3" type="button"
+              data-bs-toggle="collapse" data-bs-target="#filterRiwayat" aria-expanded="false" aria-controls="filterRiwayat">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+      </button>
+      <form method="get" action="index.php" id="filterRiwayat" class="collapse mb-4">
         <input type="hidden" name="tab" value="riwayat">
-        <div class="filter-span-2">
-          <label for="cari" class="form-label small">Cari Nomor Aduan</label>
-          <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
-                 placeholder="Contoh: ADU-20261128-003">
+        <div class="filter-grid">
+          <div class="filter-span-2">
+            <label for="cari" class="form-label small">Cari Nomor Aduan</label>
+            <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
+                   placeholder="Contoh: ADU-20261128-003">
+          </div>
+          <div>
+            <label for="kategoriFilter" class="form-label small">Kategori</label>
+            <select class="form-select" id="kategoriFilter" name="kategori">
+              <option value="0">Semua Kategori</option>
+              <?php foreach ($kategoriList as $k): ?>
+                <option value="<?= (int) $k['id_kategori'] ?>" <?= $filter['kategori'] === (int) $k['id_kategori'] ? 'selected' : '' ?>>
+                  <?= e($k['nama']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div>
+            <label for="dari" class="form-label small">Dari Tanggal</label>
+            <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>">
+          </div>
+          <div>
+            <label for="sampai" class="form-label small">Sampai Tanggal</label>
+            <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>">
+          </div>
+          <div>
+            <label for="status" class="form-label small">Status</label>
+            <select class="form-select" id="status" name="status">
+              <option value="">Semua Status</option>
+              <?php foreach (STATUS_LIST as $s): ?>
+                <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
         </div>
-        <div>
-          <select class="form-select" id="kategoriFilter" name="kategori">
-            <option value="0">Kategori</option>
-            <?php foreach ($kategoriList as $k): ?>
-              <option value="<?= (int) $k['id_kategori'] ?>" <?= $filter['kategori'] === (int) $k['id_kategori'] ? 'selected' : '' ?>>
-                <?= e($k['nama']) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div>
-          <label for="dari" class="form-label small">Dari Tanggal</label>
-          <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>">
-        </div>
-        <div>
-          <label for="sampai" class="form-label small">Sampai Tanggal</label>
-          <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>">
-        </div>
-        <div>
-          <select class="form-select" id="status" name="status">
-            <option value="">Status</option>
-            <?php foreach (STATUS_LIST as $s): ?>
-              <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-        <div class="filter-actions">
-          <button type="submit" class="btn btn-tirta flex-fill">Terapkan</button>
-          <a href="index.php?tab=riwayat" class="btn btn-outline-secondary flex-fill">Reset</a>
+        <div class="filter-actions justify-content-end mt-3">
+          <a href="index.php?tab=riwayat" class="btn btn-outline-secondary">Reset</a>
+          <button type="submit" class="btn btn-tirta">Tampilkan</button>
         </div>
       </form>
 

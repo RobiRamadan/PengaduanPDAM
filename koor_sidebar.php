@@ -1,58 +1,11 @@
 <?php
 /**
- * koor_sidebar.php - Navigasi atas (fixed navbar) untuk halaman koordinator.
- * Nama file dipertahankan agar semua halaman koordinator tidak perlu diubah.
+ * koor_sidebar.php - Navigasi atas untuk halaman koordinator.
  */
 $koorAktif = $koorAktif ?? 'stats';
 $koorSubAktif = $koorSubAktif ?? '';
 $masterAktif = $koorAktif === 'master';
 ?>
-<style>
-  /* Tanpa sidebar: konten selebar layar, diberi ruang di bawah navbar */
-  .dashboard-shell { display: block !important; }
-  .dashboard-content {
-    margin-left: 0 !important;
-    width: 100% !important;
-    padding-top: 84px;
-  }
-  .tirta-topnav {
-    background: linear-gradient(90deg, #0a4f8a 0%, #066cc9 100%);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
-  }
-  .tirta-topnav .navbar-brand {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-    font-weight: 700;
-  }
-  .tirta-topnav .navbar-brand img {
-    height: 36px;
-    width: 36px;
-    object-fit: contain;
-    background: #fff;
-    border-radius: 50%;
-    padding: 2px;
-  }
-  .tirta-topnav .nav-link {
-    color: rgba(255, 255, 255, .88) !important;
-    font-weight: 500;
-    padding: .5rem .9rem !important;
-    border-radius: 8px;
-  }
-  .tirta-topnav .nav-link:hover { background: rgba(255, 255, 255, .12); color: #fff !important; }
-  .tirta-topnav .nav-link.active { background: rgba(255, 255, 255, .2); color: #fff !important; }
-  .tirta-topnav .dropdown-menu { border: none; border-radius: 10px; }
-  .tirta-topnav .dropdown-item.active { background: #066cc9; }
-  @media (max-width: 991.98px) {
-    .tirta-topnav .navbar-collapse { padding: .75rem 0; }
-    .dashboard-content { padding-top: 96px; }
-  }
-  @media print {
-    .tirta-topnav { display: none !important; }
-    .dashboard-content { padding-top: 0 !important; }
-  }
-</style>
-
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top tirta-topnav" aria-label="Navigasi Koordinator">
   <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand" href="koor_dashboard.php" aria-label="Beranda Koordinator">

@@ -54,22 +54,7 @@ $bodyClass = 'dashboard-layout';
 require __DIR__ . '/header.php';
 ?>
 <div class="dashboard-shell">
-  <aside class="dashboard-sidebar">
-    <div class="sidebar-topbar">
-      <a class="sidebar-brand" href="petugas_dashboard.php" aria-label="Beranda Petugas">
-        <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
-        <span>Petugas Tirta Musi</span>
-      </a>
-      <button class="sidebar-toggle btn" type="button" data-bs-toggle="collapse" data-bs-target="#petugasSidebarNav" aria-expanded="false" aria-controls="petugasSidebarNav" aria-label="Buka menu navigasi">
-        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-      </button>
-    </div>
-    <nav id="petugasSidebarNav" class="sidebar-nav collapse" aria-label="Navigasi Petugas">
-      <a class="sidebar-link active" href="petugas_dashboard.php"><i class="bi bi-inbox-fill" aria-hidden="true"></i> Daftar Aduan</a>
-      <a class="sidebar-link" href="petugas_profil.php"><i class="bi bi-person-circle" aria-hidden="true"></i> Profil</a>
-      <a class="sidebar-link" href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" aria-controls="logoutConfirmation"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar</a>
-    </nav>
-  </aside>
+  <?php $petugasNavAktif = 'aduan'; require __DIR__ . '/petugas_navbar.php'; ?>
   <div class="dashboard-content">
     <header class="dashboard-page-header">
       <h1 class="h2 mb-1">Tim <?= e($_SESSION['nama_simulasi'] ?? 'Petugas') ?></h1>
@@ -80,62 +65,67 @@ require __DIR__ . '/header.php';
 
     <?php tampilkan_flash(); ?>
 
-    <!-- Filter tugas -->
-    <form method="get" action="petugas_dashboard.php" class="filter-grid mb-4">
-      <div class="filter-span-2">
-        <label for="cari" class="form-label small">Cari Nomor Aduan</label>
-        <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
-               placeholder="Contoh: ADU-20261128-003">
+    <button class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-3" type="button"
+            data-bs-toggle="collapse" data-bs-target="#filterTugas" aria-expanded="false" aria-controls="filterTugas">
+      <i class="bi bi-funnel" aria-hidden="true"></i> Pencarian &amp; Filter
+    </button>
+    <form method="get" action="petugas_dashboard.php" id="filterTugas" class="collapse mb-4">
+      <div class="filter-grid">
+        <div class="filter-span-2">
+          <label for="cari" class="form-label small">Cari Nomor Aduan</label>
+          <input type="text" class="form-control" id="cari" name="cari" value="<?= e($filter['cari']) ?>"
+                 placeholder="Contoh: ADU-20261128-003">
+        </div>
+        <div>
+          <label for="kategori" class="form-label small">Kategori</label>
+          <select class="form-select" id="kategori" name="kategori" aria-label="Kategori">
+            <option value="0">Kategori</option>
+            <?php foreach ($kategoriList as $k): ?>
+              <option value="<?= (int) $k['id_kategori'] ?>" <?= $filter['kategori'] === (int) $k['id_kategori'] ? 'selected' : '' ?>>
+                <?= e($k['nama']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div>
+          <label for="wilayah" class="form-label small">Wilayah</label>
+          <select class="form-select" id="wilayah" name="wilayah">
+            <option value="0">Semua Wilayah</option>
+            <?php foreach ($wilayahList as $wilayah): ?>
+              <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>>
+                <?= e($wilayah['nama']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div>
+          <label for="status" class="form-label small">Status</label>
+          <select class="form-select" id="status" name="status" aria-label="Status">
+            <option value="">Status</option>
+            <?php foreach (STATUS_LIST as $s): ?>
+              <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div>
+          <label for="dari" class="form-label small">Dari Tanggal</label>
+          <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>" aria-label="Dari tanggal">
+        </div>
+        <div>
+          <label for="sampai" class="form-label small">Sampai Tanggal</label>
+          <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>" aria-label="Sampai tanggal">
+        </div>
       </div>
-      <div>
-        <label for="kategori" class="form-label small">Kategori</label>
-        <select class="form-select" id="kategori" name="kategori" aria-label="Kategori">
-          <option value="0">Kategori</option>
-          <?php foreach ($kategoriList as $k): ?>
-            <option value="<?= (int) $k['id_kategori'] ?>" <?= $filter['kategori'] === (int) $k['id_kategori'] ? 'selected' : '' ?>>
-              <?= e($k['nama']) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div>
-        <label for="wilayah" class="form-label small">Wilayah</label>
-        <select class="form-select" id="wilayah" name="wilayah">
-          <option value="0">Semua Wilayah</option>
-          <?php foreach ($wilayahList as $wilayah): ?>
-            <option value="<?= (int) $wilayah['id'] ?>" <?= $filter['wilayah'] === (int) $wilayah['id'] ? 'selected' : '' ?>>
-              <?= e($wilayah['nama']) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div>
-        <label for="status" class="form-label small">Status</label>
-        <select class="form-select" id="status" name="status" aria-label="Status">
-          <option value="">Status</option>
-          <?php foreach (STATUS_LIST as $s): ?>
-            <option value="<?= e($s) ?>" <?= $filter['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div>
-        <label for="dari" class="form-label small">Dari Tanggal</label>
-        <input type="date" class="form-control" id="dari" name="dari" value="<?= e($filter['dari']) ?>" aria-label="Dari tanggal">
-      </div>
-      <div>
-        <label for="sampai" class="form-label small">Sampai Tanggal</label>
-        <input type="date" class="form-control" id="sampai" name="sampai" value="<?= e($filter['sampai']) ?>" aria-label="Sampai tanggal">
-      </div>
-      <div class="filter-actions">
-        <button type="submit" class="btn btn-tirta flex-fill">Terapkan</button>
-        <a href="petugas_dashboard.php" class="btn btn-outline-secondary flex-fill">Reset</a>
+      <div class="filter-actions justify-content-end mt-3">
+        <a href="petugas_dashboard.php" class="btn btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-tirta">Tampilkan</button>
       </div>
     </form>
 
     <!-- Daftar aduan tugas -->
     <?php foreach ($daftarAduan as $a):
       $tindakLanjut = ambil_tindak_lanjut((int) $a['id_pengaduan']);
-      $bisaUpdate = isset(TRANSISI_STATUS[$a['status']]);
+      $bisaUpdate = isset(PILIHAN_STATUS_PETUGAS[$a['status']]);
       $collapseId = 'tugas-detail-' . (int) $a['id_pengaduan'];
     ?>
       <div class="aduan-card">
@@ -173,7 +163,7 @@ require __DIR__ . '/header.php';
             <div class="mb-3">
               <select name="status_baru" class="form-select status-select" style="max-width: 240px;" required>
                 <option value="" selected disabled>Pilih status baru</option>
-                <?php foreach (TRANSISI_STATUS[$a['status']] as $s): ?>
+                <?php foreach (PILIHAN_STATUS_PETUGAS[$a['status']] as $s): ?>
                   <option value="<?= e($s) ?>"><?= e($s) ?></option>
                 <?php endforeach; ?>
               </select>
@@ -205,22 +195,6 @@ require __DIR__ . '/header.php';
 
   </div>
 </main>
-  </div>
-</div>
-
-<div class="modal fade" id="logoutConfirmation" tabindex="-1" aria-labelledby="logoutConfirmationLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="logoutConfirmationLabel">Konfirmasi Keluar</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">Apakah Anda yakin ingin keluar dari akun?</div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-        <a href="logout.php" class="btn btn-danger">Ya, Keluar</a>
-      </div>
-    </div>
   </div>
 </div>
 

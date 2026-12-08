@@ -109,7 +109,7 @@ function render_master(string $jenis, string $judul, array $rows, ?array $edit):
     ?>
     <h5 class="section-title mb-3"><?= e($judul) ?></h5>
 
-    <form method="post" action="koordinator_dashboard.php" class="row g-2 align-items-end mb-3">
+    <form method="post" action="koor_dashboard.php" class="row g-2 align-items-end mb-3">
       <?= csrf_input() ?>
       <input type="hidden" name="aksi" value="simpan_<?= e($jenis) ?>">
       <input type="hidden" name="id" value="<?= (int) ($edit['id'] ?? 0) ?>">
@@ -128,7 +128,7 @@ function render_master(string $jenis, string $judul, array $rows, ?array $edit):
       <div class="col-md-3 d-grid gap-2">
         <button type="submit" class="btn btn-tirta"><?= $edit ? 'Simpan Perubahan' : 'Tambah' ?></button>
         <?php if ($edit): ?>
-          <a href="koordinator_dashboard.php?tab=master&amp;sub=<?= e($jenis) ?>" class="btn btn-outline-secondary btn-sm">Batal</a>
+          <a href="koor_dashboard.php?tab=master&amp;sub=<?= e($jenis) ?>" class="btn btn-outline-secondary btn-sm">Batal</a>
         <?php endif; ?>
       </div>
     </form>
@@ -148,9 +148,9 @@ function render_master(string $jenis, string $judul, array $rows, ?array $edit):
               <td class="fw-semibold"><?= e($r['kode']) ?></td>
               <td><?= e($r['nama']) ?></td>
               <td class="text-end">
-                <a href="koordinator_dashboard.php?tab=master&amp;sub=<?= e($jenis) ?>&amp;ubah_<?= e($jenis) ?>=<?= (int) $r['id'] ?>"
+                <a href="koor_dashboard.php?tab=master&amp;sub=<?= e($jenis) ?>&amp;ubah_<?= e($jenis) ?>=<?= (int) $r['id'] ?>"
                    class="btn btn-sm btn-outline-primary me-1">Ubah</a>
-                <form method="post" action="koordinator_dashboard.php" class="d-inline"
+                <form method="post" action="koor_dashboard.php" class="d-inline"
                       onsubmit="return confirm('Hapus data ini?');">
                   <?= csrf_input() ?>
                   <input type="hidden" name="aksi" value="hapus_<?= e($jenis) ?>">

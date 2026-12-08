@@ -43,6 +43,7 @@ CREATE TABLE pengguna (
   password      VARCHAR(255) NOT NULL,          -- hash password_hash()
   nama_simulasi VARCHAR(100) NOT NULL,
   peran         ENUM('warga','petugas','koordinator') NOT NULL,
+  aktif         TINYINT(1)   NOT NULL DEFAULT 1,
   id_wilayah    INT NULL,                       -- hanya untuk warga
   alamat        VARCHAR(255) NULL,              -- hanya untuk warga
   FOREIGN KEY (id_wilayah) REFERENCES wilayah(id_wilayah)
@@ -155,9 +156,18 @@ WHERE NOT EXISTS (
     AND tl.catatan = 'Aduan diajukan oleh warga.'
 );
 
+-- Catat riwayat penugasan untuk aduan yang sudah memiliki petugas.
+INSERT INTO tindak_lanjut (id_pengaduan, id_pengguna, status, catatan, waktu)
+SELECT pg.id_pengaduan, 9, 'Diajukan',
+       CONCAT('Aduan ditugaskan kepada petugas ', p.nama_simulasi, '.'),
+       DATE_ADD(pg.waktu_masuk, INTERVAL 15 MINUTE)
+FROM pengaduan pg
+JOIN pengguna p ON p.id_pengguna = pg.id_petugas
+WHERE pg.id_petugas IS NOT NULL;
+
 -- Tindak lanjut "Selesai" untuk aduan selesai lainnya (id 7 - 13)
 INSERT INTO tindak_lanjut (id_pengaduan, id_pengguna, status, catatan, waktu)
 SELECT id_pengaduan, id_petugas, 'Selesai', 'Penanganan lapangan telah selesai dan aliran air kembali normal.', waktu_selesai
 FROM pengaduan
 WHERE status = 'Selesai' AND id_pengaduan BETWEEN 7 AND 13;
-tirta_musi
+
