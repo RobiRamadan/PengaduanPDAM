@@ -265,24 +265,24 @@ require __DIR__ . '/header.php';
         </div></div>
       </div>
 
-      <div class="chart-box dashboard-chart-box mb-4">
-        <h2 class="h6 fw-bold mb-3">Aduan per Kategori</h2>
-        <div class="dashboard-chart-canvas"><canvas id="chartKategori"></canvas></div>
-      </div>
-
       <div class="row g-3 mb-4">
-        <div class="col-lg-7">
+        <div class="col-lg-6">
           <div class="chart-box dashboard-chart-box h-100">
-            <h2 class="h6 fw-bold mb-3">Jumlah Aduan per Wilayah</h2>
-            <div class="dashboard-chart-canvas"><canvas id="chartWilayah"></canvas></div>
+            <h2 class="h6 fw-bold mb-3">Aduan per Kategori</h2>
+            <div class="dashboard-chart-canvas"><canvas id="chartKategori"></canvas></div>
           </div>
         </div>
-        <div class="col-lg-5">
+        <div class="col-lg-6">
           <div class="chart-box dashboard-chart-box h-100">
             <h2 class="h6 fw-bold mb-3">Aduan per Status</h2>
             <div class="dashboard-chart-canvas"><canvas id="chartStatus"></canvas></div>
           </div>
         </div>
+      </div>
+
+      <div class="chart-box dashboard-chart-box mb-4">
+        <h2 class="h6 fw-bold mb-3">Jumlah Aduan per Wilayah</h2>
+        <div class="dashboard-chart-canvas"><canvas id="chartWilayah"></canvas></div>
       </div>
 
       <div class="chart-box mb-4">
@@ -385,6 +385,55 @@ require __DIR__ . '/header.php';
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
+  const pieCountLabels = {
+    id: 'pieCountLabels',
+    afterDatasetsDraw(chart) {
+      const dataset = chart.data.datasets[0];
+      const arcs = chart.getDatasetMeta(0).data;
+      const { ctx } = chart;
+
+      ctx.save();
+      ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      arcs.forEach((arc, index) => {
+        const value = Number(dataset.data[index]);
+        if (value <= 0) return;
+
+        const { x, y, startAngle, endAngle, innerRadius, outerRadius } = arc.getProps(
+          ['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius'],
+          true
+        );
+        if (endAngle - startAngle < 0.28) return;
+
+        const angle = (startAngle + endAngle) / 2;
+        const radius = (innerRadius + outerRadius) / 2;
+        const labelX = x + Math.cos(angle) * radius;
+        const labelY = y + Math.sin(angle) * radius;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.strokeText(String(value), labelX, labelY);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(value), labelX, labelY);
+      });
+
+      ctx.restore();
+    }
+  };
+
+  const pieLegendLabels = {
+    usePointStyle: true,
+    boxWidth: 8,
+    padding: 12,
+    generateLabels(chart) {
+      return Chart.overrides.pie.plugins.legend.labels.generateLabels(chart).map((item) => ({
+        ...item,
+        text: `${item.text}: ${chart.data.datasets[0].data[item.index]}`
+      }));
+    }
+  };
+
   $(function () {
     $('#tabelRekap').DataTable({
       paging: false,
@@ -396,23 +445,29 @@ require __DIR__ . '/header.php';
   });
 
   new Chart(document.getElementById('chartKategori'), {
-    type: 'bar',
+    type: 'pie',
     data: {
       labels: <?= json_encode($chartLabel, $flagJson) ?>,
       datasets: [{
-        label: 'Jumlah Aduan',
         data: <?= json_encode($chartJumlah, $flagJson) ?>,
-        backgroundColor: '#066cc9',
-        borderRadius: 6,
-        maxBarThickness: 48
+        backgroundColor: (context) => {
+          const colors = ['#176b87', '#d28a28', '#3b8758', '#b7504c', '#765a9e', '#388e91'];
+          return colors[context.dataIndex % colors.length];
+        },
+        borderColor: '#ffffff',
+        borderWidth: 3,
+        hoverOffset: 5
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
+      plugins: {
+        legend: { position: 'bottom', labels: pieLegendLabels },
+        tooltip: { callbacks: { label: (context) => ` ${context.label}: ${context.parsed} aduan` } }
+      }
+    },
+    plugins: [pieCountLabels]
   });
 
   new Chart(document.getElementById('chartWilayah'), {
@@ -442,7 +497,7 @@ require __DIR__ . '/header.php';
   });
 
   new Chart(document.getElementById('chartStatus'), {
-    type: 'doughnut',
+    type: 'pie',
     data: {
       labels: <?= json_encode($chartStatusLabel, $flagJson) ?>,
       datasets: [{
@@ -456,15 +511,12 @@ require __DIR__ . '/header.php';
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '58%',
       plugins: {
-        legend: {
-          position: 'bottom',
-          labels: { usePointStyle: true, boxWidth: 8, padding: 16 }
-        },
+        legend: { position: 'bottom', labels: pieLegendLabels },
         tooltip: { callbacks: { label: (context) => ` ${context.label}: ${context.parsed} aduan` } }
       }
-    }
+    },
+    plugins: [pieCountLabels]
   });
 </script>
 <?php require __DIR__ . '/footer.php'; ?>
