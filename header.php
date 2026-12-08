@@ -29,7 +29,7 @@ $logoutIconOnly = $logoutIconOnly ?? false;
 <body class="<?= e($bodyClass) ?>">
 
 <?php if (!$tanpaNavbar): ?>
-  <nav class="navbar navbar-expand-lg tirta-navbar">
+  <nav class="navbar navbar-expand-lg <?= $bodyClass === 'warga-dashboard-layout' ? 'navbar-dark' : '' ?> tirta-navbar">
     <div class="container-fluid px-4">
       <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="<?= e(halaman_dashboard($_SESSION['peran'] ?? '')) ?>">
         <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi" class="navbar-logo">

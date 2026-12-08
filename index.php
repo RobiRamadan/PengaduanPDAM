@@ -88,6 +88,7 @@ $_SESSION['token_form'] = $tokenForm;
 
 $judulHalaman = 'Pengaduan Warga';
 $logoutIconOnly = true;
+$bodyClass = 'warga-dashboard-layout';
 require __DIR__ . '/header.php';
 ?>
 <main class="container pb-5" style="max-width: 1100px;">

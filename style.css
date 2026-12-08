@@ -60,6 +60,37 @@ body {
   font-size: 1.05rem;
 }
 
+.warga-dashboard-layout {
+  min-height: 100vh;
+  background: #f3f7fb;
+}
+
+.warga-dashboard-layout .tirta-navbar {
+  background: linear-gradient(90deg, #0a4f8a 0%, #066cc9 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.warga-dashboard-layout .navbar-title {
+  color: #ffffff;
+}
+
+.warga-dashboard-layout .navbar-logo {
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 2px;
+}
+
+.warga-dashboard-layout .tirta-navbar .btn-outline-danger {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, .75);
+}
+
+.warga-dashboard-layout .tirta-navbar .btn-outline-danger:hover {
+  color: #0a4f8a;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
 /* ---------- 4. Kartu utama & footer ---------- */
 .main-card {
   background: #ffffff;
@@ -566,6 +597,10 @@ body {
 
   .tirta-navbar .navbar-collapse {
     background: #ffffff;
+  }
+
+  .warga-dashboard-layout .tirta-navbar .navbar-collapse {
+    background: #0a4f8a;
   }
 
   .tirta-topnav .navbar-collapse {
