@@ -101,7 +101,6 @@ function halaman_dashboard(string $peran): string
 function require_login(string $peran): void
 {
     if (empty($_SESSION['id_pengguna']) || ($_SESSION['peran'] ?? '') !== $peran) {
-        set_flash('danger', 'Silakan masuk terlebih dahulu.');
         redirect('login.php');
     }
 }
