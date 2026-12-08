@@ -29,19 +29,25 @@ $logoutIconOnly = $logoutIconOnly ?? false;
 <body class="<?= e($bodyClass) ?>">
 
 <?php if (!$tanpaNavbar): ?>
-  <nav class="navbar tirta-navbar">
+  <nav class="navbar navbar-expand-lg tirta-navbar">
     <div class="container-fluid px-4">
       <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="<?= e(halaman_dashboard($_SESSION['peran'] ?? '')) ?>">
         <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi" class="navbar-logo">
         <span class="navbar-title">Pengaduan Tirta Musi</span>
       </a>
-      <?php if ($logoutIconOnly): ?>
-        <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold" aria-label="Keluar" title="Keluar">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar
-        </a>
-      <?php else: ?>
-        <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold px-4">Keluar</a>
-      <?php endif; ?>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wargaNavbar"
+              aria-controls="wargaNavbar" aria-expanded="false" aria-label="Buka menu navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="wargaNavbar">
+        <?php if ($logoutIconOnly): ?>
+          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold" aria-label="Keluar" title="Keluar">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Keluar
+          </a>
+        <?php else: ?>
+          <a href="#logoutConfirmation" data-bs-toggle="modal" data-bs-target="#logoutConfirmation" class="btn btn-outline-danger fw-semibold px-4">Keluar</a>
+        <?php endif; ?>
+      </div>
     </div>
   </nav>
   <div class="modal fade" id="logoutConfirmation" tabindex="-1" aria-labelledby="logoutConfirmationLabel" aria-hidden="true">

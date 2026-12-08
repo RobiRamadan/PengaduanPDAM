@@ -42,6 +42,7 @@ body {
 
 /* ---------- 3. Navbar ---------- */
 .tirta-navbar {
+  position: relative;
   background-color: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   padding: 0.6rem 0;
@@ -544,8 +545,65 @@ body {
 
 /* ---------- 12. Responsif ---------- */
 @media (max-width: 991.98px) {
+  .tirta-navbar > .container-fluid,
+  .tirta-topnav > .container-fluid {
+    flex-wrap: nowrap;
+  }
+
+  .tirta-navbar .navbar-collapse,
   .tirta-topnav .navbar-collapse {
-    padding: .75rem 0;
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    z-index: 1050;
+    width: max-content;
+    min-width: 190px;
+    max-width: calc(100vw - 24px);
+    padding: .5rem;
+    border-radius: 0 0 .75rem .75rem;
+    box-shadow: 0 8px 20px rgba(15, 58, 87, .2);
+  }
+
+  .tirta-navbar .navbar-collapse {
+    background: #ffffff;
+  }
+
+  .tirta-topnav .navbar-collapse {
+    background: #0a4f8a;
+  }
+
+  .tirta-navbar .navbar-toggler,
+  .tirta-topnav .navbar-toggler {
+    flex-shrink: 0;
+    padding: .2rem .35rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tirta-navbar .navbar-toggler:focus,
+  .tirta-navbar .navbar-toggler:active,
+  .tirta-topnav .navbar-toggler:focus,
+  .tirta-topnav .navbar-toggler:active {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tirta-navbar .navbar-toggler:focus-visible,
+  .tirta-topnav .navbar-toggler:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .tirta-navbar .navbar-toggler-icon,
+  .tirta-topnav .navbar-toggler-icon {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  .tirta-navbar .navbar-collapse .btn {
+    width: 100%;
   }
 
   .dashboard-content {
@@ -554,10 +612,6 @@ body {
 }
 
 @media (max-width: 575.98px) {
-  .tirta-navbar > .container-fluid {
-    flex-wrap: nowrap;
-  }
-
   .tirta-navbar .navbar-brand {
     flex: 0 1 auto;
     min-width: 0;
@@ -583,10 +637,6 @@ body {
     font-size: .9rem;
   }
 
-  .tirta-topnav > .container-fluid {
-    flex-wrap: nowrap;
-  }
-
   .tirta-topnav .navbar-brand {
     flex: 0 1 auto;
     min-width: 0;
@@ -608,10 +658,6 @@ body {
     white-space: nowrap;
   }
 
-  .tirta-topnav .navbar-toggler {
-    flex-shrink: 0;
-    padding: .25rem .5rem;
-  }
 }
 
 @media print {
