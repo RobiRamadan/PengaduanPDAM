@@ -553,6 +553,67 @@ body {
   }
 }
 
+@media (max-width: 575.98px) {
+  .tirta-navbar > .container-fluid {
+    flex-wrap: nowrap;
+  }
+
+  .tirta-navbar .navbar-brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 88px);
+  }
+
+  .tirta-navbar .navbar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tirta-navbar .btn {
+    flex-shrink: 0;
+  }
+
+  .tirta-navbar .navbar-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tirta-navbar .navbar-title {
+    font-size: .9rem;
+  }
+
+  .tirta-topnav > .container-fluid {
+    flex-wrap: nowrap;
+  }
+
+  .tirta-topnav .navbar-brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 64px);
+    gap: .45rem;
+    margin-right: .5rem;
+    font-size: .9rem;
+  }
+
+  .tirta-topnav .navbar-brand img {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .tirta-topnav .navbar-brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tirta-topnav .navbar-toggler {
+    flex-shrink: 0;
+    padding: .25rem .5rem;
+  }
+}
+
 @media print {
   .tirta-topnav {
     display: none !important;
