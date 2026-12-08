@@ -10,7 +10,7 @@ $masterAktif = $koorAktif === 'master';
   <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand" href="koor_dashboard.php" aria-label="Beranda Koordinator">
       <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
-      <span>Pengaduan Layanan Air Bersih</span>
+      <span>Monitoring &amp; Penugasan Aduan</span>
     </a>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#koorNavbar"

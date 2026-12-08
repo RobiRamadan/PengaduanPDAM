@@ -5,7 +5,7 @@ $petugasNavAktif = $petugasNavAktif ?? 'aduan';
   <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand"     href="petugas_dashboard.php" aria-label="Beranda Petugas">
       <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
-      <span>Pengaduan Layanan Air Bersih</span>
+      <span>Penanganan Aduan</span>
     </a>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#petugasNavbar"
