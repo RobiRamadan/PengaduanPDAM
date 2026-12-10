@@ -276,7 +276,7 @@ Query dan agregasi berada di fungsi laporan pada `backend.php`; diagram hanya me
 | `petugas_navbar.php`, `koor_sidebar.php` | Navigasi peran petugas dan koordinator. |
 | `style.css` | Gaya visual, layout dashboard, dan responsivitas. |
 | `database.sql` | Skema dan seed data demonstrasi. |
-| `Images/Logo-PDAM-Tirta-Musi.png` | Logo yang digunakan navbar/login. |
+| `Images/logoair.jpg` | Logo yang digunakan navbar/login. |
 
 ## 10. Contoh transaksi
 

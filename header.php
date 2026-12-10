@@ -32,7 +32,7 @@ $logoutIconOnly = $logoutIconOnly ?? false;
   <nav class="navbar navbar-expand-lg <?= $bodyClass === 'warga-dashboard-layout' ? 'navbar-dark' : '' ?> tirta-navbar">
     <div class="container-fluid px-4">
       <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="<?= e(halaman_dashboard($_SESSION['peran'] ?? '')) ?>">
-        <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi" class="navbar-logo">
+        <img src="Images/logoair.jpg" alt="Logo Air" class="navbar-logo">
         <span class="navbar-title">Pengaduan Tirta Musi</span>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wargaNavbar"

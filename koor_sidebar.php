@@ -9,7 +9,7 @@ $masterAktif = $koorAktif === 'master';
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top tirta-topnav" aria-label="Navigasi Koordinator">
   <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand" href="koor_dashboard.php" aria-label="Beranda Koordinator">
-      <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
+      <img src="Images/logoair.jpg" alt="Logo Air">
       <span>Monitoring &amp; Penugasan Aduan</span>
     </a>
 

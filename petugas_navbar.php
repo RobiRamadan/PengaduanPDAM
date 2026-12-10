@@ -4,7 +4,7 @@ $petugasNavAktif = $petugasNavAktif ?? 'aduan';
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top tirta-topnav" aria-label="Navigasi Petugas">
   <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand"     href="petugas_dashboard.php" aria-label="Beranda Petugas">
-      <img src="Images/Logo-PDAM-Tirta-Musi.png" alt="Logo Tirta Musi">
+      <img src="Images/logoair.jpg" alt="Logo Air">
       <span>Penanganan Aduan</span>
     </a>
 
