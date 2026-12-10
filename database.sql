@@ -1,7 +1,7 @@
 -- =====================================================
 -- DATABASE: tirta_musi
 -- Sistem Pengaduan Layanan Air Bersih Kota Palembang
--- (Simulasi Perumda Tirta Musi)
+-- Data demonstrasi aplikasi layanan pengaduan.
 --
 -- Cara impor:
 --   mysql -u root -p < database.sql

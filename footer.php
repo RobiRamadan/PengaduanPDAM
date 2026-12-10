@@ -8,7 +8,7 @@ $tanpaFooter = $tanpaFooter ?? false;
 
 <?php if (!$tanpaFooter): ?>
   <footer class="footer-text text-center py-3">
-    © 2026 Sistem Pengaduan Layanan Air Bersih Masyarakat Kota Palembang (Simulasi Perumda Tirta Musi)
+    © 2026 Sistem Pengaduan Layanan Air Bersih Masyarakat Kota Palembang
   </footer>
 <?php endif; ?>
 

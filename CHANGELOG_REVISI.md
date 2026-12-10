@@ -1,4 +1,4 @@
-# Changelog Revisi Proyek Pengaduan Air Bersih (Tirta Musi)
+# Changelog Revisi Proyek Pengaduan Air Bersih
 
 Dokumen ini mencatat perubahan terhadap versi sebelumnya dan cara mengujinya.
 Setiap perubahan dikaitkan dengan aspek di panduan dosen agar mudah ditelusuri saat menulis laporan Bab IV.

@@ -1,6 +1,6 @@
-# Sistem Pengaduan Layanan Air Bersih (Simulasi Perumda Tirta Musi)
+# Sistem Pengaduan Layanan Air Bersih
 
-Sistem Pengaduan Layanan Air Bersih Perumda Tirta Musi Kota Palembang adalah aplikasi berbasis web yang dirancang untuk mengelola dan memantau alur penanganan aduan masyarakat terkait layanan air bersih secara terstruktur dan transparan.
+Aplikasi berbasis web ini dirancang untuk mengelola dan memantau alur penanganan aduan masyarakat terkait layanan air bersih secara terstruktur dan transparan.
 
 Sistem ini mendukung 3 peran pengguna dengan hak akses yang disesuaikan:
 - **Warga (Pelanggan):** Mengajukan pengaduan keluhan air bersih serta memantau status dan riwayat penanganannya.

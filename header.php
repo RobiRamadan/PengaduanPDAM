@@ -6,7 +6,7 @@
  *   $tanpaNavbar  (opsional) - true untuk halaman login
  *   $bodyClass    (opsional)
  */
-$judulHalaman = $judulHalaman ?? 'Tirta Musi';
+$judulHalaman = $judulHalaman ?? 'Layanan Pengaduan';
 $tanpaNavbar  = $tanpaNavbar ?? false;
 $bodyClass    = $bodyClass ?? '';
 $logoutIconOnly = $logoutIconOnly ?? false;
@@ -16,7 +16,7 @@ $logoutIconOnly = $logoutIconOnly ?? false;
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= e($judulHalaman) ?> - Tirta Musi</title>
+  <title><?= e($judulHalaman) ?></title>
 
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -33,7 +33,7 @@ $logoutIconOnly = $logoutIconOnly ?? false;
     <div class="container-fluid px-4">
       <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="<?= e(halaman_dashboard($_SESSION['peran'] ?? '')) ?>">
         <img src="Images/logoair.jpg" alt="Logo Air" class="navbar-logo">
-        <span class="navbar-title">Pengaduan Tirta Musi</span>
+        <span class="navbar-title">Layanan Pengaduan Air Bersih</span>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wargaNavbar"
               aria-controls="wargaNavbar" aria-expanded="false" aria-label="Buka menu navigasi">

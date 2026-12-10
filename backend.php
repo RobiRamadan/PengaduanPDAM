@@ -2,7 +2,7 @@
 /**
  * backend.php
  * ============================================================
- * SEMUA query CRUD dan logika bisnis aplikasi Tirta Musi ada di file ini.
+ * SEMUA query CRUD dan logika bisnis aplikasi layanan pengaduan ada di file ini.
  * Halaman (login.php, index.php, petugas_dashboard.php, koor_dashboard.php)
  * hanya memanggil fungsi di sini dan menampilkan hasilnya.
  *
