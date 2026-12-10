@@ -103,6 +103,12 @@ require __DIR__ . '/header.php';
 
       .tirta-topnav, .no-print { display: none !important; }
 
+      .dashboard-shell > :not(.dashboard-content),
+      .dashboard-content > :not(.dashboard-main),
+      .dashboard-main > :not(#printReport) {
+        display: none !important;
+      }
+
       .dashboard-content, .dashboard-main, main {
         margin: 0 !important;
         padding: 0 !important;
@@ -285,7 +291,7 @@ require __DIR__ . '/header.php';
         <div class="dashboard-chart-canvas"><canvas id="chartWilayah"></canvas></div>
       </div>
 
-      <div class="chart-box mb-4">
+      <div class="chart-box mb-4" id="printReport">
         <h2 class="h6 fw-bold mb-2">Rincian Aduan</h2>
         <p class="small text-muted-tirta mb-3">
           Klik judul kolom untuk mengurutkan. Wilayah dengan jumlah tertunda tertinggi disorot.
