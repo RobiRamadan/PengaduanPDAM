@@ -88,6 +88,14 @@ require __DIR__ . '/header.php';
       text-align: center;
     }
 
+    .print-report-heading {
+      display: none;
+    }
+
+    .print-signature {
+      display: none;
+    }
+
     @media print {
       @page {
         size: A4 landscape;
@@ -101,12 +109,78 @@ require __DIR__ . '/header.php';
         print-color-adjust: exact;
       }
 
-      .tirta-topnav, .no-print { display: none !important; }
+      html, body, .dashboard-layout, .dashboard-shell, .dashboard-content,
+      .dashboard-main, #printReport, #printReport .chart-box {
+        background: #fff !important;
+      }
+
+      .tirta-topnav, .no-print, .footer-text { display: none !important; }
 
       .dashboard-shell > :not(.dashboard-content),
       .dashboard-content > :not(.dashboard-main),
       .dashboard-main > :not(#printReport) {
         display: none !important;
+      }
+
+      .print-report-heading {
+        position: relative;
+        display: flex;
+        min-height: 68px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        padding: 0 64px 12px;
+        border-bottom: 2px solid #0f3a57;
+        text-align: center;
+      }
+
+      .print-report-heading img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+      }
+
+      .print-report-heading h1 {
+        margin: 0 0 4px;
+        color: #0f3a57 !important;
+        font-size: 19pt;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .print-report-period {
+        margin: 0;
+        color: #405466 !important;
+        font-size: 10pt;
+      }
+
+      .print-signature {
+        display: block;
+        width: 220px;
+        margin: 40px 0 0 auto;
+        color: #111;
+        text-align: center;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .print-signature-role,
+      .print-signature-name {
+        margin: 0;
+        font-size: 10pt;
+      }
+
+      .print-signature-space {
+        height: 54px;
+      }
+
+      .print-signature-name {
+        border-top: 1px solid #111;
+        padding-top: 5px;
+        font-weight: 600;
       }
 
       .dashboard-content, .dashboard-main, main {
@@ -128,6 +202,7 @@ require __DIR__ . '/header.php';
       }
       #tabelRekap th,
       #tabelRekap td {
+        background: #fff !important;
         padding: 3px 4px !important;
         white-space: normal !important;
         min-width: 0 !important;
@@ -153,7 +228,7 @@ require __DIR__ . '/header.php';
       }
 
       .table-warning, tr.table-warning td {
-        background: #fff3cd !important;
+        background: #fff !important;
       }
     }
 </style>
@@ -291,59 +366,75 @@ require __DIR__ . '/header.php';
         <div class="dashboard-chart-canvas"><canvas id="chartWilayah"></canvas></div>
       </div>
 
-      <div class="chart-box mb-4" id="printReport">
-        <h2 class="h6 fw-bold mb-2">Rincian Aduan</h2>
-        <p class="small text-muted-tirta mb-3">
-          Klik judul kolom untuk mengurutkan. Wilayah dengan jumlah tertunda tertinggi disorot.
-        </p>
-        <div class="table-responsive">
-          <table id="tabelRekap" class="table tirta-table align-middle mb-0 w-100">
-            <thead>
-              <tr>
-                <th rowspan="2">Wilayah</th>
-                <th rowspan="2">Total Aduan</th>
-                <th rowspan="2">Tertunda</th>
-                <th colspan="<?= count($kategoriLengkap) ?>">Kategori</th>
-                <th colspan="<?= count(STATUS_LIST) ?>">Status</th>
-              </tr>
-              <tr>
-                <?php foreach ($kategoriLengkap as $k): ?>
-                  <th><?= e($k['nama']) ?></th>
-                <?php endforeach; ?>
-                <?php foreach (STATUS_LIST as $s): ?>
-                  <th><?= e($s) ?></th>
-                <?php endforeach; ?>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach ($rekap['baris'] as $b): ?>
-                <tr class="<?= ($b['tertunda'] > 0 && $b['tertunda'] === $maksTertunda) ? 'table-warning' : '' ?>">
-                  <td class="fw-semibold"><?= e($b['nama']) ?><?= $b['aktif'] ? '' : ' <span class="text-muted small">(nonaktif)</span>' ?></td>
-                  <td><?= $b['total'] ?></td>
-                  <td><?= $b['tertunda'] ?></td>
+      <div id="printReport">
+        <header class="print-report-heading">
+          <img src="Images/logoair.jpg" alt="Logo layanan air bersih">
+          <div>
+            <h1>Laporan Pengaduan Layanan Air Bersih</h1>
+            <p class="print-report-period">
+              Periode <?= e(date('d/m/Y', strtotime($dari))) ?> sampai <?= e(date('d/m/Y', strtotime($sampai))) ?>
+            </p>
+          </div>
+        </header>
+        <div class="chart-box mb-4">
+          <h2 class="h6 fw-bold mb-2">Rincian Aduan</h2>
+          <p class="small text-muted-tirta mb-3 no-print">
+            Klik judul kolom untuk mengurutkan. Wilayah dengan jumlah tertunda tertinggi disorot.
+          </p>
+          <div class="table-responsive">
+            <table id="tabelRekap" class="table tirta-table align-middle mb-0 w-100">
+              <thead>
+                <tr>
+                  <th rowspan="2">Wilayah</th>
+                  <th rowspan="2">Total Aduan</th>
+                  <th rowspan="2">Tertunda</th>
+                  <th colspan="<?= count($kategoriLengkap) ?>">Kategori</th>
+                  <th colspan="<?= count(STATUS_LIST) ?>">Status</th>
+                </tr>
+                <tr>
                   <?php foreach ($kategoriLengkap as $k): ?>
-                    <td><?= $b['kategori'][(int) $k['id_kategori']] ?></td>
+                    <th><?= e($k['nama']) ?></th>
                   <?php endforeach; ?>
                   <?php foreach (STATUS_LIST as $s): ?>
-                    <td><?= $b['status'][$s] ?></td>
+                    <th><?= e($s) ?></th>
                   <?php endforeach; ?>
                 </tr>
-              <?php endforeach; ?>
-            </tbody>
-            <tfoot>
-              <tr class="fw-bold">
-                <td>Total</td>
-                <td><?= $rekap['total']['total'] ?></td>
-                <td><?= $rekap['total']['tertunda'] ?></td>
-                <?php foreach ($kategoriLengkap as $k): ?>
-                  <td><?= $rekap['total']['kategori'][(int) $k['id_kategori']] ?></td>
+              </thead>
+              <tbody>
+                <?php foreach ($rekap['baris'] as $b): ?>
+                  <tr class="<?= ($b['tertunda'] > 0 && $b['tertunda'] === $maksTertunda) ? 'table-warning' : '' ?>">
+                    <td class="fw-semibold"><?= e($b['nama']) ?><?= $b['aktif'] ? '' : ' <span class="text-muted small">(nonaktif)</span>' ?></td>
+                    <td><?= $b['total'] ?></td>
+                    <td><?= $b['tertunda'] ?></td>
+                    <?php foreach ($kategoriLengkap as $k): ?>
+                      <td><?= $b['kategori'][(int) $k['id_kategori']] ?></td>
+                    <?php endforeach; ?>
+                    <?php foreach (STATUS_LIST as $s): ?>
+                      <td><?= $b['status'][$s] ?></td>
+                    <?php endforeach; ?>
+                  </tr>
                 <?php endforeach; ?>
-                <?php foreach (STATUS_LIST as $s): ?>
-                  <td><?= $rekap['total']['status'][$s] ?></td>
-                <?php endforeach; ?>
-              </tr>
-            </tfoot>
-          </table>
+              </tbody>
+              <tfoot>
+                <tr class="fw-bold">
+                  <td>Total</td>
+                  <td><?= $rekap['total']['total'] ?></td>
+                  <td><?= $rekap['total']['tertunda'] ?></td>
+                  <?php foreach ($kategoriLengkap as $k): ?>
+                    <td><?= $rekap['total']['kategori'][(int) $k['id_kategori']] ?></td>
+                  <?php endforeach; ?>
+                  <?php foreach (STATUS_LIST as $s): ?>
+                    <td><?= $rekap['total']['status'][$s] ?></td>
+                  <?php endforeach; ?>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="print-signature">
+          <p class="print-signature-role">Koordinator</p>
+          <div class="print-signature-space" aria-hidden="true"></div>
+          <p class="print-signature-name"><?= e($_SESSION['nama_simulasi'] ?? 'Koordinator') ?></p>
         </div>
       </div>
 
